@@ -1,5 +1,5 @@
 {
-  "name": "genshin-agent",
+  "name": "game-guide-agent",
   "private": true,
   "type": "module",
   "main": "src/index.ts",

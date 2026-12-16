@@ -12,7 +12,7 @@ sqlite.run("PRAGMA foreign_keys = ON");
 
 export const db = drizzle(sqlite, { schema });
 
-// 旧版「原神小助手」的角色/武器/圣遗物表已下线，显式清理，
+// 旧版的角色/武器/圣遗物表已下线，显式清理，
 // 避免 drizzle-kit 在推送新表结构时因「删除表」要求交互确认（云端全新库执行无害）。
 for (const legacy of ["weapon_recommendations", "artifact_recommendations", "artifacts", "weapons", "characters"]) {
   sqlite.run(`DROP TABLE IF EXISTS ${legacy}`);

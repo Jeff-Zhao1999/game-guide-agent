@@ -2,7 +2,7 @@
 # 文档：https://render.com/docs/blueprint-spec
 services:
   - type: web
-    name: genshin-agent
+    name: game-guide-agent
     runtime: docker
     plan: free
     region: singapore

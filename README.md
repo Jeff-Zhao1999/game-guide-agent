@@ -1,12 +1,10 @@
 # game-guide-agent（游戏攻略折扣助手）
 
-游戏攻略问答 + Steam 实时折扣查询助手，在「原神小助手」Agent 开发课程 Demo（Bun + TypeScript + Hono + SQLite + DeepSeek）基础上改造，保留登录、SSE 流式回答、H5 / PWA 手机界面和 Railway 免费云部署。
-
-课程原视频：[Bilibili](https://www.bilibili.com/video/BV1MGnB63Eib/)
+游戏攻略问答 + Steam 实时折扣查询助手，基于 Bun + TypeScript + Hono + SQLite + DeepSeek Agent，支持登录、SSE 流式回答、H5 / PWA 手机界面和 Railway 免费云部署。
 
 ## 功能
 
-- **攻略问答**：DeepSeek Agent + 项目内置的精选攻略知识库（`guides` 表，覆盖原神、艾尔登法环、杀戮尖塔2、饥荒、GTA5、维多利亚3、黑神话悟空等）。回答攻略问题前先调用 `search_guides` 检索内置库，命中时标注「来自内置攻略库」，未命中时用模型通用知识回答并提示以当前版本为准。
+- **攻略问答**：DeepSeek Agent + 项目内置的精选攻略知识库（`guides` 表，覆盖艾尔登法环、杀戮尖塔2、饥荒、GTA5、维多利亚3、黑神话：悟空等多个热门游戏）。回答攻略问题前先调用 `search_guides` 检索内置库，命中时标注「来自内置攻略库」，未命中时用模型通用知识回答并提示以当前版本为准。
 - **Steam 实时折扣**：H5 底部「Steam 折扣」页签可看当前 Steam 国区热销折扣榜，或按游戏名搜索当前价格和折扣；聊天里问「XX 现在打折吗」也会调用 `get_steam_discounts` 查实时数据，回答标注数据来源。Steam 接口结果在服务端内存缓存（折扣榜 10 分钟、搜索 5 分钟），页面可点「刷新」强制更新。
 - **数据来源说明**：折扣只调用 Steam 官方公开接口（`featuredcategories`、`storesearch`，国区 CNY、简体中文），不抓取小黑盒等第三方 App 的私有接口，也不覆盖 Epic / PS / Xbox / Switch 折扣；攻略库内容为项目自带的通用攻略摘要，不搬运第三方受版权保护的内容。
 
@@ -83,7 +81,7 @@ bun run client
 
 1. 把本仓库推到你的 GitHub。
 2. 用 GitHub 账号登录 Railway，安装 Railway GitHub App 并只授权这个仓库。
-3. 在 Railway 新建项目 → 选择 GitHub 仓库 → 选 `genshin-agent`，Railway 会自动识别根目录的 `Dockerfile` 并分配一个 `https://<服务名>.up.railway.app` 域名。
+3. 在 Railway 新建项目 → 选择 GitHub 仓库 → 选 `game-guide-agent`，Railway 会自动识别根目录的 `Dockerfile` 并分配一个 `https://<服务名>.up.railway.app` 域名。
 4. 在服务的 Variables 里填：
    - `DEEPSEEK_API_KEY`：你的 DeepSeek Key
    - `BETTER_AUTH_SECRET`：随机长字符串（至少 32 位，例如 `openssl rand -hex 32`）
@@ -97,26 +95,6 @@ bun run client
 - 每次部署每月额度 $5，1 个项目 3 个服务，单服务上限 1 vCPU / 0.5 GB 内存。
 - 没有持久磁盘：服务重新部署 / 重建容器后 `agent.sqlite` 会回到初始状态（账号和聊天记录清空，内置攻略种子数据会自动重建）。面试前注册好演示账号，或者现场注册。
 - 想更新线上版本：把新代码推到 GitHub，Railway 会自动重新部署；改了域名或环境变量也要确认 `BETTER_AUTH_URL` 同步更新。
-
-## 手稿
-
-第 1 节到目前最新一节的 Excalidraw 手稿在仓库根目录的 `drawings/`。
-
-第 1 到第 5 节，以及生产缺口那一份，来自 Obsidian 库 `orbitproxy/Excalidraw`。最后一份服务端和客户端手稿在课程目录 `drafts/genshin-gap/server-client.excalidraw`。
-
-| 文件 | 来源 | 内容 |
-|---|---|---|
-| `drawings/lesson-1.excalidraw` | `agent-dev-lesson-1.excalidraw` | 第 1 节 |
-| `drawings/lesson-2.excalidraw` | `agent-dev-lesson-2.excalidraw` | 第 2 节 |
-| `drawings/lesson-3.excalidraw` | `agent-dev-lesson-3.excalidraw` | 第 3 节。这一节只画了开场的「01 课程目标」 |
-| `drawings/lesson-4.excalidraw` | `agent-dev-lesson-4 5.excalidraw` | 第 4 节 |
-| `drawings/lesson-5.excalidraw` | `agent-dev-lesson-5 3.excalidraw` | 第 5 节 |
-| `drawings/genshin-agent-gap.excalidraw` | `genshin-agent-gap 12.excalidraw` | 离生产闭环还差什么 |
-| `drawings/server-client.excalidraw` | `drafts/genshin-gap/server-client.excalidraw` | 服务端和客户端。两种架构、SSE、一次对话怎么走、每个文件做什么 |
-| `drawings/persistence.excalidraw` | `persistence 2.excalidraw` | 持久化。内存和硬盘、SQLite、Drizzle |
-| `drawings/sampling.excalidraw` | `sampling 4.excalidraw` | 采样和思考。温度、草稿、档位 |
-
-用 VS Code 的 Excalidraw 插件打开，步骤和截图见 [drawings/README.md](drawings/README.md)。
 
 ## 目录结构
 
