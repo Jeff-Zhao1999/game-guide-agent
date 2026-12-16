@@ -1,0 +1,16 @@
+{
+  "name": "原神小助手",
+  "short_name": "原神助手",
+  "description": "原神角色、武器、圣遗物问答助手",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1f2740",
+  "theme_color": "#1f2740",
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

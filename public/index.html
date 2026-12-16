@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f2740">
+  <title>原神小助手</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link rel="apple-touch-icon" href="/icons/icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="原神助手">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- 登录 / 注册 -->
+  <section id="auth-view" class="view hidden">
+    <div class="auth-wrap">
+      <div class="brand">
+        <span class="brand-mark">原</span>
+        <div>
+          <h1>原神小助手</h1>
+          <p>角色 · 武器 · 圣遗物，一问即答</p>
+        </div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-mode="login" type="button">登录</button>
+        <button class="tab" data-mode="register" type="button">注册</button>
+      </div>
+      <form id="auth-form" novalidate>
+        <label class="field" id="name-field" hidden>
+          <span>昵称</span>
+          <input id="auth-name" type="text" placeholder="例如：张三" autocomplete="nickname" maxlength="40">
+        </label>
+        <label class="field">
+          <span>邮箱</span>
+          <input id="auth-email" type="email" placeholder="name@example.com" autocomplete="email" inputmode="email" autocapitalize="off" required>
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <input id="auth-password" type="password" placeholder="至少 8 位" autocomplete="current-password" minlength="8" required>
+        </label>
+        <p id="auth-error" class="error" hidden></p>
+        <button id="auth-submit" class="primary block" type="submit">登录</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 会话列表 -->
+  <section id="list-view" class="view hidden">
+    <header class="topbar">
+      <h2>我的对话</h2>
+      <div class="topbar-actions">
+        <button id="install-btn" class="ghost" type="button" hidden>安装到桌面</button>
+        <button id="logout-btn" class="ghost" type="button">退出</button>
+      </div>
+    </header>
+    <div id="chat-list" class="chat-list"></div>
+    <div id="list-empty" class="empty hidden">
+      <p>还没有对话</p>
+      <button id="list-new-btn" class="primary" type="button">开始第一个提问</button>
+    </div>
+  </section>
+
+  <!-- 聊天 -->
+  <section id="chat-view" class="view hidden">
+    <header class="topbar">
+      <button id="back-btn" class="ghost" type="button" aria-label="返回会话列表">‹ 返回</button>
+      <h2>原神小助手</h2>
+      <button id="chat-new-btn" class="ghost" type="button">新对话</button>
+    </header>
+    <main id="messages" class="messages" aria-live="polite"></main>
+    <form id="composer" class="composer">
+      <textarea id="input" rows="1" placeholder="问问角色、武器、圣遗物…" enterkeyhint="send"></textarea>
+      <button id="send-btn" class="primary send" type="submit">发送</button>
+    </form>
+  </section>
+
+</div>
+<script src="/assets/app.js" defer></script>
+</body>
+</html>

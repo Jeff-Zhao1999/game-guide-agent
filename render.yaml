@@ -1,0 +1,17 @@
+# Render 蓝图：把仓库接到 Render 并选 Blueprint 即可一键建好免费 Web 服务
+# 文档：https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: genshin-agent
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      # 在 Render 控制台里填写，不进仓库
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      # 让 Render 自动生成一串随机密钥
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
