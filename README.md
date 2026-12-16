@@ -67,27 +67,30 @@ bun run client
 - 网页复用原来的登录体系和 SSE 流式回答：`GET /` 网页；`GET /chats`、`GET /chats/:id/messages` 会话列表与历史（只返回 user / assistant 正文）；`POST /messages`、`POST /chats/:id/messages` 发消息（SSE 事件：`chat` → `token`… → `done`）。
 - 演示账号：`webdemo@example.com` / `12345678`（昵称“面试演示”）、`demo@example.com` / `12345678`。数据都在 `agent.sqlite`，删掉这个文件即重置。
 
-## 免费云部署（Render，不带笔记本也能演示）
+## 免费云部署（Railway，不带笔记本也能演示）
 
-仓库根目录带了 `Dockerfile` 和 `render.yaml`，可以部署到 Render 的 Free 实例（$0，不需要买服务器），手机直接用 `https://<服务名>.onrender.com` 访问。
+仓库根目录带了 `Dockerfile`，可以部署到 Railway 免费计划（$0/月，不需要买服务器、不需要绑卡），手机直接用 `https://<服务名>.up.railway.app` 访问。
+
+> 说明：Render 的免费实例现在对新账号也会强制弹出绑卡验证（$1 预授权），所以改用 Railway；`render.yaml` 仅作备用保留。
 
 步骤：
 
 1. 把本仓库推到你的 GitHub。
-2. 打开 Render 控制台 → New → Blueprint → 选择这个仓库，Render 会读取 `render.yaml`（Docker 运行、Free 套餐、新加坡节点）。
-3. 按提示填环境变量：
+2. 用 GitHub 账号登录 Railway，安装 Railway GitHub App 并只授权这个仓库。
+3. 在 Railway 新建项目 → 选择 GitHub 仓库 → 选 `genshin-agent`，Railway 会自动识别根目录的 `Dockerfile` 并分配一个 `https://<服务名>.up.railway.app` 域名。
+4. 在服务的 Variables 里填：
    - `DEEPSEEK_API_KEY`：你的 DeepSeek Key
-   - `BETTER_AUTH_SECRET`：蓝图里设置了自动生成，不用手填
-4. 首次构建 3～5 分钟后得到 `https://<服务名>.onrender.com`。代码会自动读取 Render 提供的 `RENDER_EXTERNAL_URL` 作为登录站点地址，并把 `端口` 取自 `PORT` 环境变量，正常不用改任何配置。
+   - `BETTER_AUTH_SECRET`：随机长字符串（至少 32 位，例如 `openssl rand -hex 32`）
+   - `BETTER_AUTH_URL`：上一步拿到的公网域名，必须写完整 `https://<服务名>.up.railway.app`，否则登录回调会失败
+   保存后 Railway 会自动重新部署。
+5. 部署完成后访问该域名即可注册 / 登录；演示账号 `webdemo@example.com` / `12345678` 可以作为初始数据在注册页手动创建。
 
-免费套餐的限制（面试演示够用，别当正式服务）：
+免费计划的限制（面试演示够用，别当正式服务）：
 
-- 15 分钟没人访问会休眠，下次打开需要约 1 分钟冷启动；面试前提前点开一次唤醒即可。
-- 没有持久磁盘：服务重启 / 重新部署后 `agent.sqlite` 会回到初始状态（账号和聊天记录清空，角色种子数据会自动重建）。面试前注册好演示账号，或者现场注册。
-- 512 MB 内存、0.1 CPU，750 小时/月。
-- 想更新线上版本：把新代码推到 GitHub，Render 会自动重新部署。
-
-不用 Blueprint、手动建 Web Service 也可以：Runtime 选 Docker，Dockerfile Path 填 `./Dockerfile`，Instance Type 选 Free，Region 选 Singapore，环境变量同上（不要设置 `BETTER_AUTH_URL`）。
+- 5～10 分钟没有出站流量会休眠，下次打开自动唤醒（冷启动几秒到十几秒）；面试前提前点开一次唤醒即可。
+- 每次部署每月额度 $5，1 个项目 3 个服务，单服务上限 1 vCPU / 0.5 GB 内存。
+- 没有持久磁盘：服务重新部署 / 重建容器后 `agent.sqlite` 会回到初始状态（账号和聊天记录清空，角色种子数据会自动重建）。面试前注册好演示账号，或者现场注册。
+- 想更新线上版本：把新代码推到 GitHub，Railway 会自动重新部署；改了域名或环境变量也要确认 `BETTER_AUTH_URL` 同步更新。
 
 ## 手稿
 
