@@ -1,8 +1,14 @@
-# genshin-agent
+# game-guide-agent（游戏攻略折扣助手）
 
-Agent 开发课程基础篇 Demo：原神小助手。
+游戏攻略问答 + Steam 实时折扣查询助手，在「原神小助手」Agent 开发课程 Demo（Bun + TypeScript + Hono + SQLite + DeepSeek）基础上改造，保留登录、SSE 流式回答、H5 / PWA 手机界面和 Railway 免费云部署。
 
-课程视频：[Bilibili](https://www.bilibili.com/video/BV1MGnB63Eib/)
+课程原视频：[Bilibili](https://www.bilibili.com/video/BV1MGnB63Eib/)
+
+## 功能
+
+- **攻略问答**：DeepSeek Agent + 项目内置的精选攻略知识库（`guides` 表，覆盖原神、艾尔登法环、杀戮尖塔2、饥荒、GTA5、维多利亚3、黑神话悟空等）。回答攻略问题前先调用 `search_guides` 检索内置库，命中时标注「来自内置攻略库」，未命中时用模型通用知识回答并提示以当前版本为准。
+- **Steam 实时折扣**：H5 底部「Steam 折扣」页签可看当前 Steam 国区热销折扣榜，或按游戏名搜索当前价格和折扣；聊天里问「XX 现在打折吗」也会调用 `get_steam_discounts` 查实时数据，回答标注数据来源。Steam 接口结果在服务端内存缓存（折扣榜 10 分钟、搜索 5 分钟），页面可点「刷新」强制更新。
+- **数据来源说明**：折扣只调用 Steam 官方公开接口（`featuredcategories`、`storesearch`，国区 CNY、简体中文），不抓取小黑盒等第三方 App 的私有接口，也不覆盖 Epic / PS / Xbox / Switch 折扣；攻略库内容为项目自带的通用攻略摘要，不搬运第三方受版权保护的内容。
 
 ## 准备
 
@@ -64,7 +70,7 @@ bun run client
 补充说明：
 
 - 同一 Wi-Fi 下用 `http://<IP>:3000` 能正常注册、登录、流式聊天；但 PWA 的“安装到主屏幕”和 Service Worker 只在 HTTPS 或 localhost 下生效。想在安卓手机上用 http 局域网地址演示安装：Chrome 打开 `chrome://flags`，搜索 `Insecure origins treated as secure`，填入 `http://<电脑IP>:3000` 并重启浏览器。
-- 网页复用原来的登录体系和 SSE 流式回答：`GET /` 网页；`GET /chats`、`GET /chats/:id/messages` 会话列表与历史（只返回 user / assistant 正文）；`POST /messages`、`POST /chats/:id/messages` 发消息（SSE 事件：`chat` → `token`… → `done`）。
+- 网页复用原来的登录体系和 SSE 流式回答：`GET /` 网页；`GET /chats`、`GET /chats/:id/messages` 会话列表与历史（只返回 user / assistant 正文）；`POST /messages`、`POST /chats/:id/messages` 发消息（SSE 事件：`chat` → `token`… → `done`）；`GET /api/discounts?keyword=游戏名` 查 Steam 折扣（不填 keyword 返回当前折扣榜，`refresh=1` 强制刷新缓存）。
 - 演示账号：`webdemo@example.com` / `12345678`（昵称“面试演示”）、`demo@example.com` / `12345678`。数据都在 `agent.sqlite`，删掉这个文件即重置。
 
 ## 免费云部署（Railway，不带笔记本也能演示）
@@ -89,7 +95,7 @@ bun run client
 
 - 5～10 分钟没有出站流量会休眠，下次打开自动唤醒（冷启动几秒到十几秒）；面试前提前点开一次唤醒即可。
 - 每次部署每月额度 $5，1 个项目 3 个服务，单服务上限 1 vCPU / 0.5 GB 内存。
-- 没有持久磁盘：服务重新部署 / 重建容器后 `agent.sqlite` 会回到初始状态（账号和聊天记录清空，角色种子数据会自动重建）。面试前注册好演示账号，或者现场注册。
+- 没有持久磁盘：服务重新部署 / 重建容器后 `agent.sqlite` 会回到初始状态（账号和聊天记录清空，内置攻略种子数据会自动重建）。面试前注册好演示账号，或者现场注册。
 - 想更新线上版本：把新代码推到 GitHub，Railway 会自动重新部署；改了域名或环境变量也要确认 `BETTER_AUTH_URL` 同步更新。
 
 ## 手稿
@@ -128,10 +134,13 @@ src/
 ├── models/
 │   └── deepseek.ts         # 模型客户端：调用 DeepSeek
 ├── prompts/
-│   └── system.ts           # 系统提示词
+│   └── system.ts           # 系统提示词（攻略 + Steam 折扣规则）
+├── services/
+│   └── steam.ts            # Steam 官方公开接口封装 + 内存缓存
 ├── tools/
 │   ├── index.ts            # 工具注册：汇总所有工具，按名字执行
-│   └── get-character.ts    # 查角色资料
+│   ├── search-guides.ts    # 查内置攻略知识库
+│   └── get-steam-discounts.ts # 查 Steam 实时折扣与价格
 └── utils/
     └── logger.ts           # 写 log.txt
 ```

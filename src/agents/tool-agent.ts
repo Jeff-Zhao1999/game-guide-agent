@@ -28,7 +28,7 @@ async function compress(histories: Message[], onSummarize?: () => void | Promise
   // 我们自己构造一次交互
   const { message } = await callModel([
     // 我们 agent工程师写给ai对不对
-    { role: "system", content: "把下面的旧对话收成一段。留下角色名、已经查到的资料、用户还没问完的问题。不要编。" },
+    { role: "system", content: "把下面的旧对话收成一段。留下游戏名、已经查到的攻略和折扣信息、用户还没问完的问题。不要编。" },
     { role: "user", content: JSON.stringify(older) },
   ]);
 
@@ -63,15 +63,12 @@ export async function reply(
     if (finishReason === "length") return message.content ?? "";
     if (!message.tool_calls?.length) return message.content ?? "";
 
-    let yattaDone = false;
     for (const call of message.tool_calls) {
       if (call.type !== "function") continue;
-      // get_yatta 是这一轮的最后一步，后面的工具不再执行。
-      if (yattaDone) break;
       logLine(`role: assistant 调用 tools --- ${call.function.name} ${call.function.arguments}`);
       let result: unknown;
       try {
-        const args = JSON.parse(call.function.arguments) as { name: string };
+        const args = JSON.parse(call.function.arguments || "{}") as Record<string, unknown>;
         result = await runTool(call.function.name, args);
       } catch (error) {
         const reason = error instanceof Error ? error.message : "这次工具调用失败";
@@ -85,16 +82,6 @@ export async function reply(
       };
       messages.push(toolMessage);
       onMessage?.(toolMessage);
-      if (call.function.name === "get_yatta") yattaDone = true;
     }
-
-    if (!yattaDone) continue;
-
-    steps += 1;
-    if (steps > maxSteps) return "查了几次还没写完，换个问法再试一次";
-    const final = await callModel(messages, undefined, onDelta);
-    messages.push(final.message);
-    onMessage?.(final.message);
-    return final.message.content ?? "";
   }
 }

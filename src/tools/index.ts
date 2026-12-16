@@ -1,14 +1,22 @@
-import * as getArtifact from "./get-artifact";
-import * as getCharacter from "./get-character";
-import * as getWeapon from "./get-weapon";
-import * as getYatta from "./get-yatta";
+import * as getSteamDiscounts from "./get-steam-discounts";
+import * as searchGuides from "./search-guides";
 
-const allTools = [getCharacter, getWeapon, getArtifact, getYatta];
+const allTools = [searchGuides, getSteamDiscounts];
 
 export const tools = allTools.map((tool) => tool.definition);
 
-export async function runTool(name: string, args: { name: string }) {
-  const tool = allTools.find((item) => item.definition.function.name === name);
-  if (!tool) return { error: `没有这个工具：${name}` };
-  return tool.run(args);
+export async function runTool(name: string, args: Record<string, unknown>) {
+  switch (name) {
+    case "search_guides":
+      return searchGuides.run({
+        game: typeof args.game === "string" ? args.game : undefined,
+        keyword: typeof args.keyword === "string" ? args.keyword : undefined,
+      });
+    case "get_steam_discounts":
+      return getSteamDiscounts.run({
+        keyword: typeof args.keyword === "string" ? args.keyword : undefined,
+      });
+    default:
+      return { error: `没有这个工具：${name}` };
+  }
 }

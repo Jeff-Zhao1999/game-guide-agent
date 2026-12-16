@@ -5,6 +5,7 @@ import { streamSSE } from "hono/streaming";
 import { auth } from "../auth/auth";
 import { listChats, listMessages, startChatTurn } from "../chats/store";
 import { runTurn } from "../chats/turn";
+import { searchSteamDiscounts } from "../services/steam";
 
 type Env = { Variables: { userId: string } };
 
@@ -38,7 +39,7 @@ async function requireAuth(c: Context<Env>, next: () => Promise<void>) {
 }
 
 // 只拦这几个接口；页面和静态资源放开
-for (const path of ["/chats", "/chats/*", "/messages"]) {
+for (const path of ["/chats", "/chats/*", "/messages", "/api/discounts"]) {
   app.use(path, requireAuth);
 }
 
@@ -47,6 +48,20 @@ app.get("/chats", (c) => {
   const items = listChats(userId);
   console.log(`用户 ${userId} 查看聊天，共 ${items.length} 个`);
   return c.json({ chats: items });
+});
+
+// Steam 当前折扣查询：不填 keyword 返回热销折扣榜，填 keyword 按游戏名搜索；数据来自 Steam 官方公开接口
+app.get("/api/discounts", async (c) => {
+  const keyword = (c.req.query("keyword") ?? "").trim();
+  const force = c.req.query("refresh") === "1";
+  try {
+    const result = await searchSteamDiscounts(keyword, force);
+    return c.json(result);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Steam 接口访问失败";
+    console.log(`查询 Steam 折扣失败：${message}`);
+    return c.json({ error: "Steam 商店接口暂时不可用，请稍后再试" }, 502);
+  }
 });
 
 // 给 H5/App 展示历史消息用：只返回 user / assistant 的正文
@@ -113,7 +128,8 @@ export function listen(port = 3000) {
     fetch(req, server) {
       // Bun 默认 10 秒没有字节就掐掉连接。客户端这条连接是登录留下来的，
       // fetch 会把同一个 POST 再发一次，服务端就新建第二个聊天，整轮再跑一遍。
-      if (isMessagePost(req)) server.timeout(req, 0);
+      // 折扣接口需要等待 Steam 上游响应，也延长空闲超时，避免被 10 秒默认值掐断。
+      if (isMessagePost(req) || new URL(req.url).pathname === "/api/discounts") server.timeout(req, 0);
       return app.fetch(req);
     },
   });

@@ -11,5 +11,5 @@
   </defs>
   <rect width="512" height="512" fill="url(#bg)"/>
   <circle cx="256" cy="250" r="200" fill="url(#glow)"/>
-  <text x="256" y="326" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="240" font-weight="700" fill="#f6d7a8">原</text>
+  <text x="256" y="326" text-anchor="middle" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif" font-size="240" font-weight="700" fill="#f6d7a8">游</text>
 </svg>

@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1f2740">
-  <title>原神小助手</title>
+  <title>游戏攻略折扣助手</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
   <link rel="apple-touch-icon" href="/icons/icon.svg">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="原神助手">
+  <meta name="apple-mobile-web-app-title" content="游戏助手">
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
@@ -20,10 +20,10 @@
   <section id="auth-view" class="view hidden">
     <div class="auth-wrap">
       <div class="brand">
-        <span class="brand-mark">原</span>
+        <span class="brand-mark">游</span>
         <div>
-          <h1>原神小助手</h1>
-          <p>角色 · 武器 · 圣遗物，一问即答</p>
+          <h1>游戏攻略折扣助手</h1>
+          <p>攻略问答 · Steam 实时折扣</p>
         </div>
       </div>
       <div class="tabs" role="tablist">
@@ -52,7 +52,7 @@
   <!-- 会话列表 -->
   <section id="list-view" class="view hidden">
     <header class="topbar">
-      <h2>我的对话</h2>
+      <h2>攻略问答</h2>
       <div class="topbar-actions">
         <button id="install-btn" class="ghost" type="button" hidden>安装到桌面</button>
         <button id="logout-btn" class="ghost" type="button">退出</button>
@@ -69,15 +69,40 @@
   <section id="chat-view" class="view hidden">
     <header class="topbar">
       <button id="back-btn" class="ghost" type="button" aria-label="返回会话列表">‹ 返回</button>
-      <h2>原神小助手</h2>
+      <h2>攻略问答</h2>
       <button id="chat-new-btn" class="ghost" type="button">新对话</button>
     </header>
     <main id="messages" class="messages" aria-live="polite"></main>
     <form id="composer" class="composer">
-      <textarea id="input" rows="1" placeholder="问问角色、武器、圣遗物…" enterkeyhint="send"></textarea>
+      <textarea id="input" rows="1" placeholder="问攻略，或问某款游戏现在打不打折…" enterkeyhint="send"></textarea>
       <button id="send-btn" class="primary send" type="submit">发送</button>
     </form>
   </section>
+
+  <!-- Steam 折扣 -->
+  <section id="discounts-view" class="view hidden">
+    <header class="topbar">
+      <h2>Steam 折扣</h2>
+      <div class="topbar-actions">
+        <button id="discount-refresh-btn" class="ghost" type="button">刷新</button>
+      </div>
+    </header>
+    <div class="discount-toolbar">
+      <form id="discount-search-form" class="discount-search">
+        <input id="discount-keyword" type="search" placeholder="搜索游戏名，例如：黑神话悟空、GTA5" autocomplete="off">
+        <button class="primary" type="submit">查折扣</button>
+      </form>
+      <p id="discount-meta" class="discount-meta"></p>
+    </div>
+    <div id="discount-list" class="discount-list"></div>
+    <div id="discount-empty" class="empty hidden"></div>
+  </section>
+
+  <!-- 底部导航（登录后显示在列表页和折扣页） -->
+  <nav id="main-nav" class="main-nav hidden" aria-label="主导航">
+    <button class="nav-btn active" data-nav="list" type="button">攻略问答</button>
+    <button class="nav-btn" data-nav="discounts" type="button">Steam 折扣</button>
+  </nav>
 
 </div>
 <script src="/assets/app.js" defer></script>

@@ -86,43 +86,19 @@ export const chatMessages = sqliteTable("chat_messages", {
   body: text("body").notNull(),
 });
 
-// 角色目录。没有这行时，get_character 再去 yatta 查，查到就写回。
-export const characters = sqliteTable("characters", {
-  name: text("name").primaryKey(),
-  rank: integer("rank").notNull(),
-  element: text("element").notNull(),
-  weaponType: text("weapon_type").notNull(),
-});
-
-// 武器目录。推荐表只存名字，星级和类型在这里。
-export const weapons = sqliteTable("weapons", {
-  name: text("name").primaryKey(),
-  rank: integer("rank").notNull(),
-  type: text("type").notNull(),
-});
-
-// 圣遗物套装。推荐表只存套装名，效果原文在这里。
-export const artifacts = sqliteTable("artifacts", {
-  name: text("name").primaryKey(),
-  // JSON 数组，每条是一句套装效果。
-  effects: text("effects").notNull(),
-});
-
-// 某角色推荐的武器名。不含星级。
-export const weaponRecommendations = sqliteTable("weapon_recommendations", {
+// 内置精选攻略知识库。search_guides 工具按游戏名 / 关键词 / 标签模糊检索。
+export const guides = sqliteTable("guides", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  characterName: text("character_name").notNull(),
-  weaponName: text("weapon_name").notNull(),
-}, (table) => [unique().on(table.characterName, table.weaponName)]);
-
-// 某角色推荐的圣遗物套装名。不含效果。
-export const artifactRecommendations = sqliteTable("artifact_recommendations", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  characterName: text("character_name").notNull(),
-  setName: text("set_name").notNull(),
-}, (table) => [unique().on(table.characterName, table.setName)]);
+  game: text("game").notNull(),
+  title: text("title").notNull(),
+  // 分类：新手 / 配装 / 机制 / 流程 / 阵容 等
+  category: text("category").notNull(),
+  // 逗号分隔的关键词，方便 LIKE 匹配
+  tags: text("tags").notNull(),
+  content: text("content").notNull(),
+  source: text("source").notNull().default("内置精选攻略"),
+}, (table) => [unique().on(table.game, table.title)]);
 
 export const schema = {
-  user, session, account, verification, chats, chatMessages,
-  characters, weapons, artifacts, weaponRecommendations, artifactRecommendations,
+  user, session, account, verification, chats, chatMessages, guides,
 };

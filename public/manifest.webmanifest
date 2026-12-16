@@ -1,7 +1,7 @@
 {
-  "name": "原神小助手",
-  "short_name": "原神助手",
-  "description": "原神角色、武器、圣遗物问答助手",
+  "name": "游戏攻略折扣助手",
+  "short_name": "游戏助手",
+  "description": "游戏攻略问答 + Steam 实时折扣查询",
   "lang": "zh-CN",
   "start_url": "/",
   "scope": "/",

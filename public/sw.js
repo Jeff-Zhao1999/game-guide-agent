@@ -1,5 +1,5 @@
-// 原神小助手 Service Worker：只缓存静态壳，接口请求永远走网络
-const CACHE = "genshin-agent-shell-v3";
+// 游戏攻略折扣助手 Service Worker：只缓存静态壳，接口请求永远走网络
+const CACHE = "game-guide-shell-v4";
 const SHELL = [
   "/",
   "/assets/style.css",
