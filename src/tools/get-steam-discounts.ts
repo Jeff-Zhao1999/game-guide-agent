@@ -41,6 +41,9 @@ export async function run(args: Args) {
         status: item.finalPrice === null ? "暂无价格（可能未发售或免费）" : item.discountPercent > 0 ? "打折中" : "当前无折扣",
         url: item.url,
       })),
+      ...(result.mode === "search" && result.items.length === 0
+        ? { hint: "Steam 商店没有搜到该关键词。请尝试用游戏完整官方名（带冒号、副标题）或英文名再调用一次 get_steam_discounts。" }
+        : {}),
     };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Steam 接口访问失败";

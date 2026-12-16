@@ -504,7 +504,7 @@ function renderDiscounts(payload) {
     : `Steam 国区当前热销折扣 · 更新于 ${timeText} · 数据来源：Steam 商店`;
   els.discountList.innerHTML = "";
   if (!items.length) {
-    els.discountEmpty.textContent = payload.mode === "search" ? "没有搜到相关游戏，换个关键词试试" : "当前没有折扣数据，稍后再试";
+    els.discountEmpty.textContent = payload.mode === "search" ? "没有搜到相关游戏，试试官方全名（带标点/副标题）或英文名" : "当前没有折扣数据，稍后再试";
     els.discountEmpty.classList.remove("hidden");
     return;
   }
