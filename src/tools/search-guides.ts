@@ -8,12 +8,12 @@ export const definition: ToolDefinition = {
   function: {
     name: "search_guides",
     description:
-      "检索项目内置的精选游戏攻略知识库（覆盖原神、艾尔登法环、杀戮尖塔2、饥荒、GTA5、维多利亚3、黑神话悟空等）。回答攻略、配装、开局、机制、阵容类问题时优先调用，先查库再用自己的知识补充。参数 game 是游戏名，keyword 是攻略关键词（如“胡桃 配装”“新手开局”），至少填一个。",
+      "检索项目内置的精选游戏攻略知识库（覆盖艾尔登法环、杀戮尖塔2、饥荒、GTA5、维多利亚3、黑神话悟空、博德之门3、赛博朋克2077等，以及通用选购建议）。回答攻略、配装、开局、机制、阵容类问题时优先调用，先查库再用自己的知识补充。参数 game 是游戏名，keyword 是攻略关键词（如“新手配装”“新手开局”），至少填一个。",
     parameters: {
       type: "object",
       properties: {
         game: { type: "string", description: "游戏名，比如“艾尔登法环”" },
-        keyword: { type: "string", description: "攻略关键词，比如“新手开局”“胡桃 配装”" },
+        keyword: { type: "string", description: "攻略关键词，比如“新手开局”“新手配装”" },
       },
     },
   },

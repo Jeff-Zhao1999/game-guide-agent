@@ -333,7 +333,7 @@ function renderWelcome() {
   box.innerHTML = "<h3>今天想查什么？</h3><p>游戏攻略问答，或者查 Steam 当前折扣</p>";
   const chips = document.createElement("div");
   chips.className = "chips";
-  for (const q of ["艾尔登法环新手怎么开局？", "胡桃怎么配装？", "GTA5 现在打折吗？", "最近 Steam 有什么折扣？"]) {
+  for (const q of ["艾尔登法环新手怎么开局？", "黑神话：悟空怎么加点？", "GTA5 现在打折吗？", "最近 Steam 有什么折扣？"]) {
     const chip = document.createElement("button");
     chip.type = "button";
     chip.className = "chip";

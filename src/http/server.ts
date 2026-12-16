@@ -79,7 +79,7 @@ app.post("/chats/:id/messages", (c) => messageTurn(c, c.req.param("id")));
 
 // 两条发消息的路由都进这里。没有 chatId 就是第一条消息，顺手建聊天；有 chatId 就接着这个聊天说。
 // 响应不是一次性 JSON，而是 SSE：先推 chat，再推 token，最后 done。
-// case 1：POST /messages { text: "胡桃是什么元素" } → 新建聊天，客户端从第一条事件拿到 chatId。
+// case 1：POST /messages { text: "艾尔登法环新手怎么开局" } → 新建聊天，客户端从第一条事件拿到 chatId。
 // case 2：POST /chats/fb80…/messages { text: "那武器呢" } → 还是这个聊天，历史会一起带上。
 async function messageTurn(c: Context<Env>, chatId?: string) {
   let body: unknown;
