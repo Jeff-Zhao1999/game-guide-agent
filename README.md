@@ -6,7 +6,6 @@
 
 - **攻略问答**：DeepSeek Agent + 项目内置的精选攻略知识库（`guides` 表，覆盖艾尔登法环、杀戮尖塔2、饥荒、GTA5、维多利亚3、黑神话：悟空等多个热门游戏）。回答攻略问题前先调用 `search_guides` 检索内置库，命中时标注「来自内置攻略库」，未命中时用模型通用知识回答并提示以当前版本为准。
 - **Steam 实时折扣**：H5 底部「Steam 折扣」页签可看当前 Steam 国区热销折扣榜，或按游戏名搜索当前价格和折扣；聊天里问「XX 现在打折吗」也会调用 `get_steam_discounts` 查实时数据，回答标注数据来源。Steam 接口结果在服务端内存缓存（折扣榜 10 分钟、搜索 5 分钟），页面可点「刷新」强制更新。
-- **数据来源说明**：折扣只调用 Steam 官方公开接口（`featuredcategories`、`storesearch`，国区 CNY、简体中文），不抓取小黑盒等第三方 App 的私有接口，也不覆盖 Epic / PS / Xbox / Switch 折扣；攻略库内容为项目自带的通用攻略摘要，不搬运第三方受版权保护的内容。
 
 ## 准备
 
@@ -43,58 +42,6 @@ bun run client
 
 除了命令行客户端，服务端还自带一个手机可用的网页版（`public/`，带 PWA 清单和 Service Worker，可“添加到主屏幕”）。
 
-### 一键启动（面试演示用）
-
-在项目目录打开 PowerShell：
-
-```powershell
-.\start-demo.ps1
-```
-
-不想用 PowerShell 也可以双击 `start-demo.cmd`。脚本会启动服务并打印访问地址：
-
-- 本机：`http://localhost:3000`
-- 手机（同一 Wi-Fi，或手机开热点给笔记本连）：脚本会列出 `http://<电脑IP>:3000`
-- 停止：`.\start-demo.ps1 -Stop`
-
-### 出门演示怎么办
-
-不买服务器也能演示，推荐顺序：
-
-1. **手机开热点 + 带笔记本**（最稳）：手机开热点，笔记本连上热点后运行 `.\start-demo.ps1`，用脚本打印的 WLAN 地址在手机浏览器打开。服务跑在笔记本上，笔记本能联网调 DeepSeek 即可。
-2. **线上面试共享屏幕**：直接演示 `http://localhost:3000`。桌面 Chrome 里 `localhost` 属于安全上下文，可以点“安装到桌面”演示 PWA。
-3. **真的需要一个公网链接**：`.\start-demo.ps1 -Public` 会调用 Cloudflare 免费临时隧道（`D:\bun\cloudflared.exe`，免账号、HTTPS），成功后打印 `https://xxxx.trycloudflare.com`。注意 Cloudflare 对临时隧道限流时会返回 429，过一会儿重试即可。其他免账号隧道实测不适合本项目：tunnelmole 整包转发不支持 SSE 流式；localtunnel 有访问密码拦截页且客户端不稳定；localhost.run / serveo / pinggy 需要先配置密钥或账号。用 cpolar / natapp / ngrok 等需要注册的隧道时，把域名写进 `.env` 的 `TRUSTED_ORIGINS`（逗号分隔，支持 `https://*.xxx.com` 通配）。
-
-补充说明：
-
-- 同一 Wi-Fi 下用 `http://<IP>:3000` 能正常注册、登录、流式聊天；但 PWA 的“安装到主屏幕”和 Service Worker 只在 HTTPS 或 localhost 下生效。想在安卓手机上用 http 局域网地址演示安装：Chrome 打开 `chrome://flags`，搜索 `Insecure origins treated as secure`，填入 `http://<电脑IP>:3000` 并重启浏览器。
-- 网页复用原来的登录体系和 SSE 流式回答：`GET /` 网页；`GET /chats`、`GET /chats/:id/messages` 会话列表与历史（只返回 user / assistant 正文）；`POST /messages`、`POST /chats/:id/messages` 发消息（SSE 事件：`chat` → `token`… → `done`）；`GET /api/discounts?keyword=游戏名` 查 Steam 折扣（不填 keyword 返回当前折扣榜，`refresh=1` 强制刷新缓存）。
-- 演示账号：`webdemo@example.com` / `12345678`（昵称“面试演示”）、`demo@example.com` / `12345678`。数据都在 `agent.sqlite`，删掉这个文件即重置。
-
-## 免费云部署（Railway，不带笔记本也能演示）
-
-仓库根目录带了 `Dockerfile`，可以部署到 Railway 免费计划（$0/月，不需要买服务器、不需要绑卡），手机直接用 `https://<服务名>.up.railway.app` 访问。
-
-> 说明：Render 的免费实例现在对新账号也会强制弹出绑卡验证（$1 预授权），所以改用 Railway；`render.yaml` 仅作备用保留。
-
-步骤：
-
-1. 把本仓库推到你的 GitHub。
-2. 用 GitHub 账号登录 Railway，安装 Railway GitHub App 并只授权这个仓库。
-3. 在 Railway 新建项目 → 选择 GitHub 仓库 → 选 `game-guide-agent`，Railway 会自动识别根目录的 `Dockerfile` 并分配一个 `https://<服务名>.up.railway.app` 域名。
-4. 在服务的 Variables 里填：
-   - `DEEPSEEK_API_KEY`：你的 DeepSeek Key
-   - `BETTER_AUTH_SECRET`：随机长字符串（至少 32 位，例如 `openssl rand -hex 32`）
-   - `BETTER_AUTH_URL`：上一步拿到的公网域名，必须写完整 `https://<服务名>.up.railway.app`，否则登录回调会失败
-   保存后 Railway 会自动重新部署。
-5. 部署完成后访问该域名即可注册 / 登录；演示账号 `webdemo@example.com` / `12345678` 可以作为初始数据在注册页手动创建。
-
-免费计划的限制（面试演示够用，别当正式服务）：
-
-- 5～10 分钟没有出站流量会休眠，下次打开自动唤醒（冷启动几秒到十几秒）；面试前提前点开一次唤醒即可。
-- 每次部署每月额度 $5，1 个项目 3 个服务，单服务上限 1 vCPU / 0.5 GB 内存。
-- 没有持久磁盘：服务重新部署 / 重建容器后 `agent.sqlite` 会回到初始状态（账号和聊天记录清空，内置攻略种子数据会自动重建）。面试前注册好演示账号，或者现场注册。
-- 想更新线上版本：把新代码推到 GitHub，Railway 会自动重新部署；改了域名或环境变量也要确认 `BETTER_AUTH_URL` 同步更新。
 
 ## 目录结构
 
